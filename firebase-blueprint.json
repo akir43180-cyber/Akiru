@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "QuestionPaper": {
+      "title": "QuestionPaper",
+      "description": "A manually authored bilingual (English/Tamil) A4 question paper with header metadata, sections, questions, marks, and layout settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the authenticated user who owns this question paper."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Saved document title displayed on the dashboard."
+        },
+        "header": {
+          "type": "object",
+          "description": "Customizable institution and exam header block."
+        },
+        "layout": {
+          "type": "object",
+          "description": "A4 paper layout, orientation, typography, margin, and numbering options."
+        },
+        "sections": {
+          "type": "array",
+          "description": "Bounded list (max 25) of paper sections and subheadings."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Bounded list (max 200) of questions with rich-text HTML, marks, options, and optional manual numbers."
+        },
+        "totalMarks": {
+          "type": "number",
+          "description": "Effective total marks (calculated or manually overridden)."
+        },
+        "questionCount": {
+          "type": "number",
+          "description": "Cached count of questions for fast dashboard listing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the paper was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the paper was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "header",
+        "layout",
+        "sections",
+        "questions",
+        "totalMarks",
+        "questionCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaperTemplate": {
+      "title": "PaperTemplate",
+      "description": "Reusable blank structure template storing header defaults, layout settings, and section headings without question content.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the template owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Template name."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Short summary of the template structure."
+        },
+        "header": {
+          "type": "object",
+          "description": "Template header defaults."
+        },
+        "layout": {
+          "type": "object",
+          "description": "Template A4 layout settings."
+        },
+        "sections": {
+          "type": "array",
+          "description": "Bounded list (max 25) of section definitions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "description",
+        "header",
+        "layout",
+        "sections",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Default institution header, logo, and A4 export settings for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the preferences owner."
+        },
+        "defaultSchoolName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Default school or tuition centre name."
+        },
+        "defaultSubtitle": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Default subtitle or campus address line."
+        },
+        "defaultLogoDataUrl": {
+          "type": "string",
+          "maxLength": 140000,
+          "description": "Resized default institution logo data URL."
+        },
+        "defaultDuration": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Default exam duration string."
+        },
+        "defaultInstructions": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Default general instructions."
+        },
+        "defaultOrientation": {
+          "type": "string",
+          "enum": ["portrait", "landscape"],
+          "description": "Default PDF orientation."
+        },
+        "defaultFontFamily": {
+          "type": "string",
+          "enum": ["serif", "sans"],
+          "description": "Default paper font family."
+        },
+        "defaultFontSize": {
+          "type": "number",
+          "description": "Default base font size in pt."
+        },
+        "defaultLineSpacing": {
+          "type": "number",
+          "description": "Default line spacing multiplier."
+        },
+        "defaultMarginMm": {
+          "type": "number",
+          "description": "Default page margin in millimeters."
+        },
+        "defaultShowBorder": {
+          "type": "boolean",
+          "description": "Default page border toggle."
+        },
+        "defaultShowHeaderOnAllPages": {
+          "type": "boolean",
+          "description": "Whether compact header repeats on subsequent pages."
+        },
+        "defaultShowPageNumbers": {
+          "type": "boolean",
+          "description": "Whether page numbers are rendered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "defaultSchoolName",
+        "defaultSubtitle",
+        "defaultLogoDataUrl",
+        "defaultDuration",
+        "defaultInstructions",
+        "defaultOrientation",
+        "defaultFontFamily",
+        "defaultFontSize",
+        "defaultLineSpacing",
+        "defaultMarginMm",
+        "defaultShowBorder",
+        "defaultShowHeaderOnAllPages",
+        "defaultShowPageNumbers",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/papers/{paperId}": {
+      "schema": { "$ref": "#/entities/QuestionPaper" },
+      "description": "Private question papers owned strictly by userId."
+    },
+    "/users/{userId}/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/PaperTemplate" },
+      "description": "Private blank structure templates owned strictly by userId."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Private default institution and layout preferences (doc id: preferences)."
+    }
+  }
+}

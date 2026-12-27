@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/source-serif-4/700.css";
+@import "@fontsource/noto-sans-tamil/400.css";
+@import "@fontsource/noto-sans-tamil/600.css";
+@import "@fontsource/noto-sans-tamil/700.css";
+@import "@fontsource/noto-serif-tamil/400.css";
+@import "@fontsource/noto-serif-tamil/600.css";
+@import "@fontsource/noto-serif-tamil/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-paper-sans: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+  --font-paper-serif: "Source Serif 4", "Noto Serif Tamil", Georgia, serif;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+    color: #0F172A;
+    background-color: #F5F6F8;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+.paper-font-serif {
+  font-family: "Source Serif 4", "Noto Serif Tamil", Georgia, serif;
+}
+
+.paper-font-sans {
+  font-family: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+}
+
+.rich-editor-content {
+  outline: none;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rich-editor-content:empty::before {
+  content: attr(data-placeholder);
+  color: #94A3B8;
+  pointer-events: none;
+}
+
+.rich-editor-content sup,
+.paper-rendered-html sup {
+  font-size: 0.72em;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.rich-editor-content sub,
+.paper-rendered-html sub {
+  font-size: 0.72em;
+  vertical-align: sub;
+  line-height: 0;
+}
+
+.rich-editor-content .math-frac,
+.paper-rendered-html .math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.16em;
+  font-size: 0.86em;
+  line-height: 1.05;
+}
+
+.rich-editor-content .math-frac > .frac-num,
+.paper-rendered-html .math-frac > .frac-num {
+  border-bottom: 1px solid currentColor;
+  padding: 0 0.18em 0.06em;
+}
+
+.rich-editor-content .math-frac > .frac-den,
+.paper-rendered-html .math-frac > .frac-den {
+  padding: 0.06em 0.18em 0;
+}
+
+.paper-rendered-html p {
+  margin: 0;
+}
+
+.paper-rendered-html p + p {
+  margin-top: 0.28em;
+}
+
+.paper-rendered-html ul {
+  margin: 0.2em 0 0.2em 1.25em;
+  list-style-type: disc;
+}
+
+.paper-rendered-html ol {
+  margin: 0.2em 0 0.2em 1.25em;
+  list-style-type: decimal;
+}
+
+.paper-rendered-html table {
+  border-collapse: collapse;
+  margin: 0.35em 0;
+  width: auto;
+  max-width: 100%;
+}
+
+.paper-rendered-html th,
+.paper-rendered-html td {
+  border: 1px solid #334155;
+  padding: 2px 8px;
+  text-align: left;
+  font-size: 0.94em;
+}
+
+/* Native Print / Vector PDF Backup Styling */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-root {
+    display: block !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    visibility: visible !important;
+    background: #FFFFFF !important;
+  }
+
+  .print-page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-page-break:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for desk workspace */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}

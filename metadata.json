@@ -1,0 +1,6 @@
+{
+  "name": "ExamPress",
+  "description": "Manual bilingual English and Tamil question paper maker with A4 print layout, multi-page camera OCR, and Unicode PDF export.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}

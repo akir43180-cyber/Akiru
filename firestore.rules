@@ -1,0 +1,283 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core hardened helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidHeader(h) {
+      return h is map &&
+        h.keys().hasAll([
+          'schoolName', 'subtitle', 'logoDataUrl', 'examName',
+          'classStandard', 'subject', 'date', 'duration',
+          'instructions', 'maxMarks', 'manualTotalMarks'
+        ]) &&
+        h.keys().hasOnly([
+          'schoolName', 'subtitle', 'logoDataUrl', 'examName',
+          'classStandard', 'subject', 'date', 'duration',
+          'instructions', 'maxMarks', 'manualTotalMarks'
+        ]) &&
+        isValidString(h.schoolName, 0, 200) &&
+        isValidString(h.subtitle, 0, 200) &&
+        isValidString(h.logoDataUrl, 0, 140000) &&
+        isValidString(h.examName, 0, 160) &&
+        isValidString(h.classStandard, 0, 80) &&
+        isValidString(h.subject, 0, 120) &&
+        isValidString(h.date, 0, 40) &&
+        isValidString(h.duration, 0, 60) &&
+        isValidString(h.instructions, 0, 1200) &&
+        (h.maxMarks is int || h.maxMarks is float) &&
+        h.maxMarks >= 0 && h.maxMarks <= 10000 &&
+        h.manualTotalMarks is bool;
+    }
+
+    function isValidLayout(l) {
+      return l is map &&
+        l.keys().hasAll([
+          'orientation', 'fontFamily', 'fontSize', 'lineSpacing',
+          'marginMm', 'showHeaderOnAllPages', 'showPageNumbers',
+          'showLogo', 'showBorder', 'showSectionMarks',
+          'showInstructions', 'showStudentFields', 'numberStyle', 'columns'
+        ]) &&
+        l.keys().hasOnly([
+          'orientation', 'fontFamily', 'fontSize', 'lineSpacing',
+          'marginMm', 'showHeaderOnAllPages', 'showPageNumbers',
+          'showLogo', 'showBorder', 'showSectionMarks',
+          'showInstructions', 'showStudentFields', 'numberStyle', 'columns'
+        ]) &&
+        (l.orientation == 'portrait' || l.orientation == 'landscape') &&
+        (l.fontFamily == 'serif' || l.fontFamily == 'sans') &&
+        (l.fontSize is int || l.fontSize is float) &&
+        l.fontSize >= 9 && l.fontSize <= 16 &&
+        (l.lineSpacing is int || l.lineSpacing is float) &&
+        l.lineSpacing >= 1.15 && l.lineSpacing <= 2.2 &&
+        (l.marginMm is int || l.marginMm is float) &&
+        l.marginMm >= 8 && l.marginMm <= 25 &&
+        l.showHeaderOnAllPages is bool &&
+        l.showPageNumbers is bool &&
+        l.showLogo is bool &&
+        l.showBorder is bool &&
+        l.showSectionMarks is bool &&
+        l.showInstructions is bool &&
+        l.showStudentFields is bool &&
+        (l.numberStyle == 'numeric' || l.numberStyle == 'qprefix' || l.numberStyle == 'paren') &&
+        (l.columns == 1 || l.columns == 2);
+    }
+
+    function isValidSectionsList(arr) {
+      return arr is list &&
+        arr.size() <= 25 &&
+        (arr.size() == 0 || (arr[0] is map && arr[0].keys().hasAll(['id', 'title', 'instruction'])));
+    }
+
+    function isValidQuestionsList(arr) {
+      return arr is list &&
+        arr.size() <= 200 &&
+        (arr.size() == 0 || (arr[0] is map && arr[0].keys().hasAll(['id', 'sectionId', 'type', 'html', 'marks'])));
+    }
+
+    function isValidPaper(data, userId) {
+      return data is map &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        isValidString(data.title, 1, 160) &&
+        isValidHeader(data.header) &&
+        isValidLayout(data.layout) &&
+        isValidSectionsList(data.sections) &&
+        isValidQuestionsList(data.questions) &&
+        (data.totalMarks is int || data.totalMarks is float) &&
+        data.totalMarks >= 0 && data.totalMarks <= 10000 &&
+        (data.questionCount is int) &&
+        data.questionCount >= 0 && data.questionCount <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTemplate(data, userId) {
+      return data is map &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.description, 0, 300) &&
+        isValidHeader(data.header) &&
+        isValidLayout(data.layout) &&
+        isValidSectionsList(data.sections) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPreferences(data, userId) {
+      return data is map &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        isValidString(data.defaultSchoolName, 0, 200) &&
+        isValidString(data.defaultSubtitle, 0, 200) &&
+        isValidString(data.defaultLogoDataUrl, 0, 140000) &&
+        isValidString(data.defaultDuration, 0, 60) &&
+        isValidString(data.defaultInstructions, 0, 1200) &&
+        (data.defaultOrientation == 'portrait' || data.defaultOrientation == 'landscape') &&
+        (data.defaultFontFamily == 'serif' || data.defaultFontFamily == 'sans') &&
+        (data.defaultFontSize is int || data.defaultFontSize is float) &&
+        data.defaultFontSize >= 9 && data.defaultFontSize <= 16 &&
+        (data.defaultLineSpacing is int || data.defaultLineSpacing is float) &&
+        data.defaultLineSpacing >= 1.15 && data.defaultLineSpacing <= 2.2 &&
+        (data.defaultMarginMm is int || data.defaultMarginMm is float) &&
+        data.defaultMarginMm >= 8 && data.defaultMarginMm <= 25 &&
+        data.defaultShowBorder is bool &&
+        data.defaultShowHeaderOnAllPages is bool &&
+        data.defaultShowPageNumbers is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    // Question Papers (private per user)
+    match /users/{userId}/papers/{paperId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(paperId);
+      allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidId(paperId) &&
+        incoming().keys().hasAll([
+          'ownerId', 'title', 'header', 'layout', 'sections',
+          'questions', 'totalMarks', 'questionCount', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'title', 'header', 'layout', 'sections',
+          'questions', 'totalMarks', 'questionCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidPaper(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidId(paperId) &&
+        isValidPaper(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action: Rename paper
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt']) ||
+          // Action: Full paper save
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'header', 'layout', 'sections', 'questions',
+            'totalMarks', 'questionCount', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(paperId);
+    }
+
+    // Templates (private per user)
+    match /users/{userId}/templates/{templateId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(templateId);
+      allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidId(templateId) &&
+        incoming().keys().hasAll([
+          'ownerId', 'name', 'description', 'header', 'layout',
+          'sections', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'name', 'description', 'header', 'layout',
+          'sections', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTemplate(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        isValidId(templateId) &&
+        isValidTemplate(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'header', 'layout', 'sections', 'updatedAt'
+        ]);
+
+      allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(templateId);
+    }
+
+    // User Preferences (private single document: preferences)
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(userId) && settingId == 'preferences';
+
+      allow create: if isVerified() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        settingId == 'preferences' &&
+        incoming().keys().hasAll([
+          'ownerId', 'defaultSchoolName', 'defaultSubtitle', 'defaultLogoDataUrl',
+          'defaultDuration', 'defaultInstructions', 'defaultOrientation',
+          'defaultFontFamily', 'defaultFontSize', 'defaultLineSpacing',
+          'defaultMarginMm', 'defaultShowBorder', 'defaultShowHeaderOnAllPages',
+          'defaultShowPageNumbers', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'defaultSchoolName', 'defaultSubtitle', 'defaultLogoDataUrl',
+          'defaultDuration', 'defaultInstructions', 'defaultOrientation',
+          'defaultFontFamily', 'defaultFontSize', 'defaultLineSpacing',
+          'defaultMarginMm', 'defaultShowBorder', 'defaultShowHeaderOnAllPages',
+          'defaultShowPageNumbers', 'updatedAt'
+        ]) &&
+        isValidPreferences(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isOwner(userId) &&
+        isValidId(userId) &&
+        settingId == 'preferences' &&
+        isValidPreferences(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'defaultSchoolName', 'defaultSubtitle', 'defaultLogoDataUrl',
+          'defaultDuration', 'defaultInstructions', 'defaultOrientation',
+          'defaultFontFamily', 'defaultFontSize', 'defaultLineSpacing',
+          'defaultMarginMm', 'defaultShowBorder', 'defaultShowHeaderOnAllPages',
+          'defaultShowPageNumbers', 'updatedAt'
+        ]);
+
+      allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && settingId == 'preferences';
+    }
+  }
+}
